@@ -1,62 +1,65 @@
-import{test, expect,Locator} from "@playwright/test";
+import { test, expect, Locator } from "@playwright/test";
 
-test("Verify multiple pages are available with all data", async ({page})=>{
+test("Verify multiple pages are available with all data", async ({ page }) => {
+  await page.goto(
+    "https://datatables.net/examples/basic_init/zero_configuration.html",
+  );
 
-    await page.goto("https://datatables.net/examples/basic_init/zero_configuration.html");
+  let hasMorePage = true;
 
-    let hasMorePage=true;
-
-    while(hasMorePage){
-    const rows:Locator[]= await page.locator('#example tbody tr').all();
-    for(let row of rows){
-        console.log(await row.innerText());
+  while (hasMorePage) {
+    const rows: Locator[] = await page.locator("#example tbody tr").all();
+    for (let row of rows) {
+      console.log(await row.innerText());
     }
 
-    const nextButton:Locator= page.locator("button[aria-label='Next']");
-    const isDisable= await nextButton.getAttribute('class');
+    const nextButton: Locator = page.locator("button[aria-label='Next']");
+    const isDisable = await nextButton.getAttribute("class");
 
-    if(isDisable?.includes('disabled')){
-        hasMorePage=false;
-    }else{
-       await nextButton.click();
+    if (isDisable?.includes("disabled")) {
+      hasMorePage = false;
+    } else {
+      await nextButton.click();
     }
-}
-})
+  }
+});
 
-test.only("verify filter and count row",async ({page})=>{
-   await page.goto("https://datatables.net/examples/basic_init/zero_configuration.html");
-    
-   const dropDown:Locator= page.locator('#dt-length-0');
-   await dropDown.selectOption('25');
+test.only("verify filter and count row", async ({ page }) => {
+  await page.goto(
+    "https://datatables.net/examples/basic_init/zero_configuration.html",
+  );
 
-   const rows= page.locator('#example tbody tr').all();
+  const dropDown: Locator = page.locator("#dt-length-0");
+  await dropDown.selectOption("25");
 
-   expect((await rows).length).toBe(25);
- await  page.waitForTimeout(5000);
-})
+  const rows = page.locator("#example tbody tr").all();
 
-test("verify record is available in table",async ({page})=>{
-   await page.goto("https://datatables.net/examples/basic_init/zero_configuration.html");
+  expect((await rows).length).toBe(25);
+  await page.waitForTimeout(5000);
+});
 
-   const searchBox:Locator= page.locator('#dt-search-0');
-   await searchBox.fill('Jennifer Acosta');
+test("verify record is available in table", async ({ page }) => {
+  await page.goto(
+    "https://datatables.net/examples/basic_init/zero_configuration.html",
+  );
 
-    const rows:Locator[]= await page.locator('#example tbody tr').all();
+  const searchBox: Locator = page.locator("#dt-search-0");
+  await searchBox.fill("Jennifer Acosta");
 
-    if((rows).length>=1){
-        let isMatched=true;
+  const rows: Locator[] = await page.locator("#example tbody tr").all();
 
-        for(const row of rows){
-         const  text:string=await row.innerText();
-         if(text.includes('Jennifer Acosta')){
-            isMatched=true;
-            break;
-         }
-        
-        }
-        expect(isMatched).toBeTruthy(); // or expect(isMatched).toBe(true);
+  if (rows.length >= 1) {
+    let isMatched = true;
+
+    for (const row of rows) {
+      const text: string = await row.innerText();
+      if (text.includes("Jennifer Acosta")) {
+        isMatched = true;
+        break;
+      }
     }
-    else{
-            console.log("Record Not Found");
-         }
-})
+    expect(isMatched).toBeTruthy(); // or expect(isMatched).toBe(true);
+  } else {
+    console.log("Record Not Found");
+  }
+});
